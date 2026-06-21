@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>G-AGENT 6 Ver.1.0</title>
+  <link rel="stylesheet" href="/style.css?v=20260616-frames-position-4" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">G6</div>
+        <div>
+          <h1>G-AGENT 6</h1>
+          <p>6人AIチーム版 Ver.1.0</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <h2>1. API設定</h2>
+        <label class="field">
+          <span>AIプロバイダー</span>
+          <select id="provider">
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic Claude</option>
+            <option value="gemini">Google Gemini</option>
+          </select>
+        </label>
+        <label class="field">
+          <span id="apiKeyLabel">OpenAI APIキー</span>
+          <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" />
+        </label>
+        <div class="row gap">
+          <button id="saveApiKey" class="secondary">保存</button>
+          <button id="clearApiKey" class="ghost">削除</button>
+        </div>
+        <label class="toggle">
+          <input id="mockMode" type="checkbox" checked />
+          <span>Mockモードで試す</span>
+        </label>
+        <p id="apiKeyNote" class="note">APIキーはこの端末のブラウザ保存領域にプロバイダー別で保存されます。外部サーバーには保存しません。</p>
+      </section>
+
+      <section class="panel beginner-panel">
+        <h2>初回セットアップ診断</h2>
+        <div id="setupChecklist" class="setup-checklist"></div>
+        <p class="note">まずはMockモードONのまま試せます。APIキーなしでも画面操作の練習はできます。</p>
+      </section>
+
+      <section class="panel">
+        <h2>2. モデル</h2>
+        <label class="field">
+          <span>使用モデル</span>
+          <select id="model">
+            <option value="gpt-4.1-mini">gpt-4.1-mini（OpenAI標準）</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="panel compact">
+        <h2>3. 設定管理</h2>
+        <button id="savePersonaSide" class="secondary wide-action">設定保存</button>
+        <details class="advanced-details">
+          <summary>詳細管理を開く</summary>
+          <div class="row wrap gap">
+            <button id="exportPersona" class="secondary">設定を書き出す</button>
+            <button id="exportPrompt" class="secondary">指示文を書き出す</button>
+          </div>
+          <label class="file-button">
+            設定を読み込む
+            <input id="importPersona" type="file" accept="application/json,.json" />
+          </label>
+        </details>
+      </section>
+
+      <section class="panel compact">
+        <h2>4. 成果物管理</h2>
+        <details class="advanced-details">
+          <summary>保存データの管理を開く</summary>
+          <div class="row wrap gap">
+            <button id="exportHistory" class="secondary">履歴を書き出す</button>
+            <button id="exportInstructions" class="secondary">指示を書き出す</button>
+            <button id="clearHistory" class="ghost">履歴削除</button>
+          </div>
+        </details>
+        <p class="note">生成した成果物はこの端末内に保存されます。</p>
+      </section>
+
+      <section class="support-panel">
+        <div class="support-head">
+          <img class="support-photo" src="/assets/galai-profile.jpg" alt="ガライのプロフィール写真" />
+          <div>
+            <p class="support-label">困ったときの相談窓口</p>
+            <h2>ガライ</h2>
+          </div>
+        </div>
+        <p class="support-copy">設定・使い方・業務へのAI導入でお困りの場合は、公式LINEからご相談ください。</p>
+        <img class="line-qr" src="/assets/official-line-qr.png" alt="公式LINE QRコード" />
+        <p class="support-note">公式LINEで個別相談受付中です。読み取れない場合は、LINE IDまたはメールからお問い合わせください。</p>
+        <div class="support-contact">
+          <div><span>LINE ID</span><strong>@620pslxm</strong></div>
+          <div><span>Gmail</span><a href="mailto:galaiworks@gmail.com">galaiworks@gmail.com</a></div>
+        </div>
+        <a class="manual-link" href="/manual.html" target="_blank" rel="noopener">取扱説明書を開く</a>
+      </section>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">6-Agent Personal Workbench</p>
+          <h2>今日、6人のAIチームに何を任せますか？</h2>
+          <p>G-AGENT 6は、ギルドマスターが5人の専門エージェントへ指示を出すAIチームです。<br>セールス・SNS投稿・動画制作・文章リライト・デザインまで、フォーム入力から成果物出力、コピー・保存まで進めます。</p>
+        </div>
+        <div id="statusCard" class="status-card">Mockモード：ON</div>
+      </section>
+
+      <section class="beginner-start card">
+        <div>
+          <p class="eyebrow">Beginner Route</p>
+          <h2>はじめてなら、この順番がおすすめです</h2>
+          <p class="subtext">いきなり全部入力しなくて大丈夫です。まずは例を入れて、Mockモードで流れを確認してください。</p>
+        </div>
+        <ol class="beginner-steps">
+          <li>まずギルドマスターに全体作戦を相談する</li>
+          <li>必要に応じて5人の専門エージェントへ切り替える</li>
+          <li>必要なところだけ自分用に書き換える</li>
+        </ol>
+        <div class="safe-note">
+          <strong>安心ポイント</strong>
+          <span>このアプリは勝手に投稿・送信・SNSログインをしません。作った文面は、必ず人間が確認してから使います。</span>
+        </div>
+      </section>
+
+      <section class="ops-room card" aria-label="G-AGENT 6 作戦室">
+        <div class="ops-header">
+          <div>
+            <p class="eyebrow">Live Agent Room</p>
+            <h2>G-AGENT 6 作戦室</h2>
+            <p class="subtext">6人のAIが、選ばれた仕事に合わせて動きます。入力チェック・不足確認・生成・保存まで、状態が視覚的に変わります。</p>
+          </div>
+          <div class="ops-current">
+            <span>現在の担当</span>
+            <strong id="opsCurrentAgent">ギルドマスター</strong>
+          </div>
+        </div>
+        <div class="ops-stage">
+          <div class="pixel-room" id="pixelRoom"></div>
+          <div class="ops-console">
+            <div class="ops-console-head">
+              <span id="opsStageLabel">待機中</span>
+              <strong id="opsStageDetail">任せたい仕事を選んでください。</strong>
+            </div>
+            <div class="ops-progress" id="opsProgress">
+              <span data-step="受付">受付</span>
+              <span data-step="確認中">確認中</span>
+              <span data-step="分析中">分析中</span>
+              <span data-step="作成中">作成中</span>
+              <span data-step="見直し">見直し</span>
+              <span data-step="完成">完成</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="firstGuideCard" class="first-guide card dismissible-card">
+        <button class="card-close" data-dismiss-target="firstGuideCard" aria-label="重要説明を閉じる">×</button>
+        <div class="guide-badge">重要</div>
+        <div>
+          <h2>使い方を間違えないでください</h2>
+          <p><strong>これはプロトタイプ／お試し版のG-AGENT 6 Ver.1.0です。</strong> 本格的な業務自動化ではなく、6人のAIエージェントチームに仕事を任せる体験版としてご利用ください。</p>
+          <p><strong>普通に雑談するだけならChatGPTで十分です。</strong>このキットの価値は、自分OS設定を保存し、6人のAIエージェントチームに具体的な仕事を任せることで出ます。</p>
+          <ol>
+            <li>左の「自分OS設定」を具体的に書き、「設定保存」を押す。</li>
+            <li>上の「6人のAIエージェントチーム」から任せたい仕事を選ぶ。</li>
+            <li>フォームに素材・目的・避けたい表現を入れる。</li>
+            <li>成果物をコピー・保存し、必要なら追加相談で微調整する。</li>
+          </ol>
+          <p class="guide-note">入力が浅いと普通のAIになります。価値観・判断基準・口調・禁止表現まで入れるほど、G-AGENT 6として機能します。</p>
+        </div>
+      </section>
+
+
+
+      <section id="agentPickerCard" class="agent-picker card dismissible-card">
+        <button class="card-close" data-dismiss-target="agentPickerCard" aria-label="エージェント選択ボタンを閉じる">×</button>
+        <div class="card-header">
+          <div>
+            <h2>6人のAIエージェントチーム</h2>
+            <p class="subtext">6人の中から任せたい担当を選んでください。自由チャットは補助機能です。</p>
+          </div>
+        </div>
+        <div id="agentGrid" class="agent-grid"></div>
+      </section>
+
+      <div class="grid three">
+        <section class="card persona-card">
+          <div class="card-header">
+            <h2>本人らしさ設定</h2>
+            <button id="savePersonaMain" class="secondary">設定保存</button>
+          </div>
+          <div class="form-stack">
+            <input id="agentName" type="hidden" />
+            <div id="agentNameSettings" class="agent-name-list hidden-settings" aria-hidden="true"></div>
+            <label class="field"><span>本人プロフィール</span><textarea id="profile" rows="4"></textarea></label>
+            <label class="field"><span>仕事・活動内容</span><textarea id="work" rows="4"></textarea></label>
+            <label class="field"><span>得意なこと</span><textarea id="strengths" rows="4"></textarea></label>
+            <label class="field"><span>苦手なこと</span><textarea id="weaknesses" rows="4"></textarea></label>
+            <label class="field"><span>大切な価値観</span><input id="values" /></label>
+            <label class="field"><span>話し方</span><textarea id="tone" rows="4"></textarea></label>
+            <label class="field"><span>よく使う表現</span><textarea id="favoritePhrases" rows="3"></textarea></label>
+            <label class="field"><span>使わない表現</span><textarea id="bannedPhrases" rows="3"></textarea></label>
+            <label class="field"><span>判断基準</span><textarea id="decisionRules" rows="4"></textarea></label>
+            <label class="field"><span>AIに任せたいこと</span><textarea id="useCases" rows="4"></textarea></label>
+            <label class="field"><span>AIにやってほしくないこと</span><textarea id="doNot" rows="4"></textarea></label>
+          </div>
+        </section>
+
+        <section class="card task-card">
+          <div class="card-header">
+            <div>
+              <h2 id="taskTitle">ギルドマスター</h2>
+              <p id="taskDescription" class="subtext">案件を受けるべきか、交渉すべきか、断るべきかを整理します。</p>
+            </div>
+            <div class="task-tools">
+              <div class="mode-switch" aria-label="入力モード">
+                <button id="simpleMode" class="secondary" type="button">かんたん</button>
+                <button id="detailMode" class="ghost" type="button">詳細</button>
+              </div>
+              <p id="modeHint" class="mode-hint">かんたん：必要な項目だけ表示中</p>
+              <button id="fillSample" class="secondary" type="button">例を入れる</button>
+            </div>
+          </div>
+          <div id="agentCapabilityBox" class="capability-box"></div>
+          <div id="taskForm" class="form-stack"></div>
+          <label class="field">
+            <span>追加指示・修正したいこと</span>
+            <textarea id="followup" rows="4" placeholder="例：もう少し丁寧に。報酬交渉を強めたい。香港向けの自然な表現にしたい。"></textarea>
+          </label>
+          <details class="instruction-panel advanced-details">
+            <summary>よく使う指示を保存・再利用する</summary>
+            <div class="small-section-head">
+              <h3>このエージェントへの指示を保存</h3>
+              <p>よく使う条件・依頼文・入力内容を保存し、あとで再利用できます。</p>
+            </div>
+            <div class="instruction-row">
+              <select id="instructionSelect" aria-label="保存済み指示を選択"></select>
+              <button id="saveInstruction" class="secondary">保存</button>
+              <button id="loadInstruction" class="secondary">読み込み</button>
+              <button id="deleteInstruction" class="ghost">削除</button>
+            </div>
+          </details>
+          <div id="missingBox" class="missing-box hidden"></div>
+          <div class="row gap action-row">
+            <button id="runTask" class="primary">この仕事を任せる</button>
+            <button id="resetTaskForm" class="ghost">入力クリア</button>
+          </div>
+        </section>
+
+        <section class="card output-card">
+          <div class="card-header">
+            <div>
+              <h2>成果物</h2>
+              <p class="subtext">コピーしてそのまま使える完成物を出力します。</p>
+            </div>
+            <div class="row gap">
+              <button id="copyOutput" class="secondary">コピー</button>
+              <button id="saveOutput" class="secondary">保存</button>
+            </div>
+          </div>
+          <pre id="outputBox" class="output-box">エージェントを選び、フォームに入力して「この仕事を任せる」を押してください。</pre>
+          <div id="nextActionBox" class="next-action-box"></div>
+
+          <details class="chat-details">
+            <summary>追加相談・微調整チャット</summary>
+            <div id="chatLog" class="mini-chat"></div>
+            <div class="composer">
+              <textarea id="userInput" rows="3" placeholder="例：もっと柔らかくして。交渉感を弱めて。コピー用文面だけ再作成して。"></textarea>
+              <button id="sendMessage" class="primary">送信</button>
+            </div>
+          </details>
+
+          <div class="history-section">
+            <h3>保存済み成果物</h3>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="onboardingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+    <div class="modal-card">
+      <p class="eyebrow">First Run Guide</p>
+      <h2 id="onboardingTitle">最初に読む：これはチャットアプリではありません</h2>
+      <p class="modal-lead">これはプロトタイプ／お試し版のG-AGENT 6 Ver.1.0です。本格的な業務自動化ではなく、6人のAIエージェントチームに作業を任せる体験版です。AIと雑談するための画面ではありません。自分の価値観・話し方・判断基準を設定し、内容を確認・承諾すると通常画面を使えます。</p>
+      <div class="modal-grid">
+        <div>
+          <h3>やること</h3>
+          <ul>
+            <li>自分OS設定を具体的に入力する</li>
+            <li>「設定保存」を押す</li>
+            <li>6人の中から担当エージェントを選ぶ</li>
+            <li>フォームに目的・素材・条件を入れる</li>
+            <li>成果物をコピー・保存する</li>
+          </ul>
+        </div>
+        <div>
+          <h3>やらないこと</h3>
+          <ul>
+            <li>自由チャットだけで終わらせる</li>
+            <li>「いい感じにして」と丸投げする</li>
+            <li>APIキーをチャット欄に貼る</li>
+            <li>重要判断をAIだけで確定する</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-consent">
+        <label><input id="onboardingConsent" type="checkbox"> 注意事項を読み、AIの出力は自分で確認して使うことを承諾します。</label>
+      </div>
+      <div class="modal-actions">
+        <a class="manual-link inline" href="/manual.html" target="_blank" rel="noopener">詳しい取扱説明書を開く</a>
+        <button id="closeOnboarding" class="primary" disabled>承諾してG-AGENT 6 Ver.1.0を使う</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js?v=20260616-frames-position-4"></script>
+</body>
+</html>

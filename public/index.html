@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Company Workstation</title>
+  <link rel="stylesheet" href="/style.css" id="theme-stylesheet" />
+</head>
+<body class="mode-business">
+  <div class="workstation-container">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="header-title">🏢 AI Company Workstation</h1>
+      <div class="header-buttons">
+        <div class="mode-toggle">
+          <button class="mode-button active" data-mode="business" onclick="switchMode('business')">
+            実務モード
+          </button>
+          <button class="mode-button" data-mode="presentation" onclick="switchMode('presentation')">
+            プレゼンモード
+          </button>
+        </div>
+        <button class="settings-btn" onclick="openSettings()" title="設定">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Left Section: Agent List -->
+      <section class="section section-agents">
+        <div class="section-header">
+          <h2 class="section-title">エージェント選択</h2>
+        </div>
+        <div class="section-body">
+          <div class="department-selector">
+            <label class="selector-label">部署を選択</label>
+            <select class="select-dropdown" id="departmentSelect" onchange="loadAgentsForDepartment(this.value)">
+              <option value="">-- すべての部署 --</option>
+            </select>
+          </div>
+          <div class="team-selector" id="teamSelectorContainer" style="display: none; padding: 16px; border-bottom: 1px solid #e5e7eb;">
+            <label class="selector-label">チームを選択</label>
+            <select class="select-dropdown" id="teamSelect" onchange="loadAgentsForTeam(this.value)">
+              <option value="">-- すべてのチーム --</option>
+            </select>
+          </div>
+          <div class="agent-list" id="agentList">
+            <!-- Agent cards will be inserted here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Section: Task Input & Results -->
+      <section class="section section-work">
+        <div class="section-header">
+          <h2 class="section-title" id="selectedAgentTitle">エージェントを選択してください</h2>
+        </div>
+        <div class="section-body">
+          <div id="formContainer" style="display: none;">
+            <form class="form-section" id="taskForm" onsubmit="submitTask(event)">
+              <!-- Form fields will be inserted here -->
+              <div class="form-actions" style="display: flex; gap: 12px; justify-content: space-between;">
+                <button type="submit" class="btn-submit" id="submitBtn" style="flex: 1; padding: 10px; border: none; border-radius: 6px; background: #3b82f6; color: white; cursor: pointer; font-weight: 600;">この仕事を任せる</button>
+                <button type="button" class="btn-clear" id="clearBtn" onclick="clearFormData()" style="flex: 0.4; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; background: white; color: #6b7280; cursor: pointer; font-weight: 600;">クリア</button>
+              </div>
+            </form>
+          </div>
+          <div id="noAgentMessage" style="text-align: center; padding: 40px 20px; color: #9ca3af;">
+            <p style="font-size: 14px;">左からエージェントを選択してください</p>
+          </div>
+          <div id="resultContainer" style="display: none;">
+            <div class="results-section" id="resultsArea">
+              <!-- Results will be inserted here -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Sidebar: History & Stats -->
+    <aside class="sidebar-right">
+      <div class="section-header">
+        <h2 class="section-title">本日の成果</h2>
+      </div>
+      <div class="section-body" style="padding-bottom: 0; border-bottom: 1px solid #e5e7eb;">
+        <!-- Daily Evaluation Form -->
+        <div style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
+          <h4 style="font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #6b7280;">📝 本日の成果評価</h4>
+
+          <div style="margin-bottom: 8px;">
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #6b7280; margin-bottom: 4px;">✅ 成功した施策</label>
+            <textarea id="dailySuccessNotes" placeholder="例: 営業提案で〇〇が反応..." style="width: 100%; height: 50px; padding: 6px; border: 1px solid #e5e7eb; border-radius: 4px; font-size: 12px; resize: vertical;"></textarea>
+          </div>
+
+          <div style="margin-bottom: 8px;">
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #6b7280; margin-bottom: 4px;">❌ 課題・改善点</label>
+            <textarea id="dailyChallengeNotes" placeholder="例: 記事企画は PV が低かった..." style="width: 100%; height: 50px; padding: 6px; border: 1px solid #e5e7eb; border-radius: 4px; font-size: 12px; resize: vertical;"></textarea>
+          </div>
+
+          <div style="margin-bottom: 8px;">
+            <label style="display: block; font-size: 11px; font-weight: 600; color: #6b7280; margin-bottom: 4px;">💡 明日への引き継ぎ</label>
+            <textarea id="dailyNextStepNotes" placeholder="例: トーン変更を試す..." style="width: 100%; height: 50px; padding: 6px; border: 1px solid #e5e7eb; border-radius: 4px; font-size: 12px; resize: vertical;"></textarea>
+          </div>
+
+          <button onclick="processDailyEvaluation()" style="width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid #6b7280; border-radius: 4px; background: #f3f4f6; color: #374151; cursor: pointer; font-weight: 600; font-size: 12px;">入力</button>
+          <div id="dailyEvaluationButtonsContainer" style="display: none; gap: 8px;">
+            <button onclick="saveDailyReportMarkdown()" style="flex: 1; padding: 8px; border: 1px solid #10b981; border-radius: 4px; background: #ecfdf5; color: #059669; cursor: pointer; font-weight: 600; font-size: 12px;">💾 保存</button>
+            <button onclick="copyDailyReportToClipboard(event)" style="flex: 1; padding: 8px; border: 1px solid #3b82f6; border-radius: 4px; background: #eff6ff; color: #3b82f6; cursor: pointer; font-weight: 600; font-size: 12px;">📋 コピー</button>
+          </div>
+        </div>
+
+        <div class="results-section" id="historyList" style="padding: 12px 0;">
+          <!-- History items will be inserted here -->
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- Settings Modal (hidden by default) -->
+  <div id="settingsModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto;">
+    <div style="position: relative; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 24px; border-radius: 12px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto;">
+      <h2 style="margin-bottom: 20px;">設定</h2>
+
+      <details style="margin-bottom: 20px;" open>
+        <summary style="font-weight: 600; cursor: pointer; padding: 10px; background: #f9fafb; border-radius: 6px;">API設定</summary>
+        <div style="padding: 12px 0;">
+          <label style="display: block; margin-bottom: 12px; font-weight: 600;">プロバイダーを選択</label>
+
+          <!-- Provider Selection -->
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+            <label style="display: flex; align-items: center; gap: 8px; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px; cursor: pointer; background: white;">
+              <input type="radio" name="apiProvider" value="openai" checked onchange="updateProviderDisplay()" />
+              <span style="font-weight: 500;">OpenAI (ChatGPT)</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px; cursor: pointer; background: white;">
+              <input type="radio" name="apiProvider" value="anthropic" onchange="updateProviderDisplay()" />
+              <span style="font-weight: 500;">Anthropic (Claude)</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px; cursor: pointer; background: white;">
+              <input type="radio" name="apiProvider" value="gemini" onchange="updateProviderDisplay()" />
+              <span style="font-weight: 500;">Google (Gemini)</span>
+            </label>
+
+            <!-- Custom Providers -->
+            <div id="customProvidersSection">
+              <div id="customProvidersList"></div>
+              <button type="button" id="addProviderBtn" onclick="addCustomProvider()" style="width: 100%; padding: 8px; margin-top: 8px; border: 1px dashed #e5e7eb; border-radius: 6px; background: white; cursor: pointer; color: #3b82f6; font-weight: 500;">
+                + カスタムプロバイダーを追加（最大5個）
+              </button>
+            </div>
+          </div>
+
+          <!-- API Key Input -->
+          <div style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;" id="apiKeyLabel">OpenAI APIキー</label>
+            <input id="apiKeyInput" type="password" placeholder="sk-..." style="width: 100%; padding: 8px; border: 1px solid #e5e7eb; border-radius: 6px;" />
+            <p style="font-size: 11px; color: #9ca3af; margin-top: 4px;" id="apiKeyHint">
+              🔗 <a href="https://platform.openai.com/api-keys" target="_blank" style="color: #3b82f6;">APIキーを取得</a>
+            </p>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label style="display: flex; align-items: center; gap: 8px;">
+              <input id="mockModeCheck" type="checkbox" checked />
+              <span style="font-size: 13px;">🎬 デモモード（APIキー無し）</span>
+            </label>
+            <p style="font-size: 11px; color: #9ca3af; margin-top: 4px; margin-left: 24px;">
+              オンにするとAPIキーなしでプレゼン・テストが可能です
+            </p>
+          </div>
+        </div>
+      </details>
+
+      <details style="margin-bottom: 20px;">
+        <summary style="font-weight: 600; cursor: pointer; padding: 10px; background: #f9fafb; border-radius: 6px;">部署管理</summary>
+        <div style="padding: 12px 0;">
+          <p style="font-size: 12px; color: #9ca3af; margin-bottom: 12px;">予備部署をカスタマイズします</p>
+          <div id="departmentManagementPanel" style="display: flex; flex-direction: column; gap: 12px;">
+            <!-- 部署入力フォームがここに生成されます -->
+          </div>
+          <button onclick="saveDepartmentChanges()" style="width: 100%; padding: 10px; margin-top: 12px; border: 1px solid #3b82f6; border-radius: 6px; background: #eff6ff; color: #3b82f6; cursor: pointer; font-weight: 600;">✓ 部署情報を保存</button>
+        </div>
+      </details>
+
+      <details style="margin-bottom: 20px;">
+        <summary style="font-weight: 600; cursor: pointer; padding: 10px; background: #f9fafb; border-radius: 6px;">部署順序設定</summary>
+        <div style="padding: 12px 0;">
+          <p style="font-size: 12px; color: #9ca3af; margin-bottom: 12px;">仕事のフローに合わせて部署の表示順序を変更します</p>
+          <div id="departmentOrderPanel" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- 部署順序ボタンがここに生成されます -->
+          </div>
+          <button onclick="saveDepartmentOrder()" style="width: 100%; padding: 10px; margin-top: 12px; border: 1px solid #3b82f6; border-radius: 6px; background: #eff6ff; color: #3b82f6; cursor: pointer; font-weight: 600;">✓ 部署順序を保存</button>
+        </div>
+      </details>
+
+      <details style="margin-bottom: 20px;">
+        <summary style="font-weight: 600; cursor: pointer; padding: 10px; background: #f9fafb; border-radius: 6px;">データ管理</summary>
+        <div style="padding: 12px 0; display: flex; flex-direction: column; gap: 8px;">
+          <button onclick="exportHistoryAsJSON()" style="padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; background: white; cursor: pointer;">📥 履歴をJSON形式で書き出す</button>
+          <button onclick="exportHistoryAsCSV()" style="padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; background: white; cursor: pointer;">📋 履歴をCSV形式で書き出す</button>
+          <button onclick="clearAllHistory()" style="padding: 10px; border: 1px solid #fee2e2; border-radius: 6px; background: #fef2f2; color: #991b1b; cursor: pointer; font-weight: 600;">🗑️ 履歴を全て削除</button>
+        </div>
+      </details>
+
+      <div style="display: flex; gap: 8px; margin-top: 24px;">
+        <button onclick="closeSettings()" style="flex: 1; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; background: white; cursor: pointer; font-weight: 600;">閉じる</button>
+        <button onclick="saveSettings()" style="flex: 1; padding: 10px; border: none; border-radius: 6px; background: #3b82f6; color: white; cursor: pointer; font-weight: 600;">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

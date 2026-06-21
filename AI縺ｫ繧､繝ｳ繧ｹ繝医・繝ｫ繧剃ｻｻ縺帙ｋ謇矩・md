@@ -1,0 +1,60 @@
+# AI向け自動セットアップ手順
+
+## 目的
+
+このファイルは、Codex、Claude Code、Gemini CLI、その他AIエージェントが、G-AGENT 6をできるだけ自動で起動するための手順です。
+
+## 最短手順
+
+### Windows
+
+```bat
+install-and-run-windows.bat --yes
+```
+
+### Mac
+
+```bash
+./install-and-run-mac.command --yes
+```
+
+## このスクリプトが行うこと
+
+1. Node.jsがあるか確認します。
+2. Node.js 18以上か確認します。
+3. 条件を満たしていれば `server.js` を起動します。
+4. Node.jsがない場合、可能な範囲で導入を試します。
+5. 導入できない場合は、公式Node.jsページと説明書を開きます。
+
+## Windowsの自動導入
+
+Windowsでは `winget` が使える場合に、以下でNode.js LTSを導入します。
+
+```bat
+winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
+```
+
+会社PC、管理者権限なし、winget未導入の環境では失敗する場合があります。
+
+## Macの自動導入
+
+MacではHomebrewがある場合だけ、以下でNode.jsを導入します。
+
+```bash
+brew install node
+```
+
+Homebrewがない場合は、公式Node.jsページを開いてユーザーに案内します。
+
+## 安全方針
+
+- APIキーは扱いません。
+- SNS投稿やメール送信は行いません。
+- 外部アカウントへログインしません。
+- Node.js導入はOS標準の仕組み、またはユーザーが導入済みのHomebrew/wingetを使います。
+
+## 起動後にユーザーがやること
+
+1. まずMockモードONで動作確認します。
+2. 必要に応じてOpenAI / Anthropic / GeminiのAPIキーを画面左側に保存します。
+3. APIキーはチャット欄には貼りません。

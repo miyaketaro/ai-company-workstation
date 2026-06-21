@@ -1,0 +1,15 @@
+{
+  "name": "g-agent-6",
+  "version": "1.0.2",
+  "private": true,
+  "description": "G-AGENT 6 Ver.1.0 Multi-AI版：OpenAI / Anthropic / Gemini対応のローカルGUI型6人AIチームお試しキット",
+  "scripts": {
+    "start": "node server.js",
+    "start:no-open": "node server.js --no-open",
+    "test": "node tests/smoke-test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}

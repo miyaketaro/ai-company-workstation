@@ -1,0 +1,45 @@
+G-AGENT 6 Ver.1.0 配布版
+
+【重要】
+古い g-agent-6-ver1.0 フォルダがDownloads等に残っている場合は、先に削除してください。
+古い版を起動すると「address already in use 127.0.0.1:5178」と表示されることがあります。
+
+起動手順：
+1. このZIPを解凍します。
+2. フォルダ名が「g-agent-6-ver1.0」または「g-agent-6-ver1.0-multiai-ready」になっていることを確認します。
+3. Macの場合：start-mac.command を右クリックして「開く」
+4. Windowsの場合：start-windows.bat をダブルクリック
+5. ブラウザが自動で開かない場合は、ターミナルに表示されたURLを開いてください。
+
+AIにZIPを渡して自動セットアップする場合：
+1. AI_AUTO_INSTALL_PROMPT.txt をAIに読ませます。
+2. INSTALL_FOR_AI.md をAIに読ませます。
+3. Windowsの場合：install-and-run-windows.bat --yes を実行してもらいます。
+4. Macの場合：install-and-run-mac.command --yes を実行してもらいます。
+5. APIキーはAIに渡さず、起動後にユーザー本人が画面左側へ入力します。
+
+この配布版は、5178番ポートが使用中の場合でも5179、5180...と自動で空きポートを探します。
+
+============================================================
+AI開発ツールで継続開発する場合
+============================================================
+このフォルダには、Codex、Claude CodeなどのAI開発ツール向けの引き継ぎ書を追加しています。
+
+最初に読むファイル：
+- AI_TOOL_HANDOFF.md
+- AI_TOOL_FIRST_PROMPT.txt
+- AI_AUTO_INSTALL_PROMPT.txt
+- INSTALL_FOR_AI.md
+- CODEX_HANDOFF.md
+- PROJECT_REQUIREMENTS.md
+- DEVELOPMENT_RULES.md
+- ACCEPTANCE_CHECKLIST.md
+- ROADMAP.md
+- CODEX_FIRST_PROMPT.txt
+- CODEX_TASK_TEMPLATE.md
+- docs/21_Codex移行ガイド.md
+- docs/AIにZIPを渡す時の手順.md
+
+AI開発ツールに最初に依頼するときは、AI_TOOL_FIRST_PROMPT.txt の内容をそのまま貼ってください。
+Codexだけで作業する場合は、CODEX_FIRST_PROMPT.txt も使えます。
+最初からコード変更をさせず、まず現状分析だけを依頼してください。
